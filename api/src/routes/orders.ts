@@ -66,7 +66,7 @@ ordersRouter.post("/", async (req: AuthRequest, res, next) => {
 ordersRouter.patch("/:id/status", async (req: AuthRequest, res, next) => {
   try {
     const input = z.object({ status: z.enum(["NEW", "IN_TRANSIT", "COMPLETED", "CANCELLED", "RETURNED"]) }).parse(req.body);
-    const found = await prisma.order.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.order.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Заказ не найден" });
     const item = await prisma.order.update({
       where: { id: found.id },
