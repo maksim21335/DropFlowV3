@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db";
 import type { AuthRequest } from "../middleware/auth";
+import { sendTelegramNotification } from "../services/telegram";
 
 export const ordersRouter = Router();
 const itemSchema = z.object({
@@ -55,6 +56,7 @@ ordersRouter.post("/", async (req: AuthRequest, res, next) => {
         })) }
       }, include: { items: true }
     });
+    void sendTelegramNotification(`🛍 DROP FLOW: новый заказ создан. Сумма: ${Number(order.grossRevenue).toFixed(2)} ₽. Статус: ${order.status}.`);
     res.status(201).json({ item: order });
   } catch (e) { next(e); }
 });
@@ -89,6 +91,7 @@ ordersRouter.patch("/:id/status", async (req: AuthRequest, res, next) => {
       data: { status: input.status, completedAt: input.status === "COMPLETED" ? (found.completedAt || new Date()) : null },
       include: { items: true }
     });
+    if (found.status !== input.status) void sendTelegramNotification(`📦 DROP FLOW: статус заказа изменён: ${found.status} → ${input.status}.`);
     res.json({ item });
   } catch (e) { next(e); }
 });
