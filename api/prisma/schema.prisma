@@ -56,7 +56,8 @@ model Workspace {
   orders      Order[]
   suppliers   Supplier[]
   expenses    Expense[]
-  avito       AvitoConnection?\n  avitoSyncJobs AvitoSyncJob[]
+  avito       AvitoConnection?
+  avitoSyncJobs AvitoSyncJob[]\n  avitoSyncJobs AvitoSyncJob[]
 }
 
 model Membership {
@@ -197,6 +198,8 @@ model AvitoSyncJob {
   lastError   String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
 
   @@index([workspaceId, status, createdAt])
 }
