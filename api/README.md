@@ -16,7 +16,8 @@ Node.js + Express + TypeScript + Prisma + PostgreSQL.
 - `POST /api/auth/login` — issue a short-lived JWT.
 - `GET /api/me` — current user and workspace.
 - `GET/POST /api/products`, `PATCH/DELETE /api/products/:id`.
-- `GET/POST /api/orders`, `PATCH /api/orders/:id/status`.
+- `GET/POST /api/orders`, `GET/PATCH/DELETE /api/orders/:id`, `PATCH /api/orders/:id/status`.
+- `GET /api/integrations/status`, `POST /api/integrations/avito/test`, `POST /api/integrations/telegram/test`.
 
 Protected requests use `Authorization: Bearer <token>`. Workspace membership is rechecked on every authenticated request; all product/order queries are scoped by the workspace ID from the verified token, never a client-supplied workspace ID.
 
@@ -33,3 +34,12 @@ Order item purchase costs and sale prices are stored as immutable-at-creation sn
 ## Avito
 
 OAuth/API implementation is intentionally not enabled yet. First confirm the account's approved API scopes and order-management access. Client secrets and access/refresh tokens must remain server-side and be encrypted at rest before storing. GitHub Pages cannot host this API or run background sync workers.
+
+## Optional integrations
+
+Set integration credentials only as server environment variables (never in browser code or committed files):
+
+- Avito: `AVITO_CLIENT_ID`, `AVITO_CLIENT_SECRET`. The test endpoint requests a client-credentials token and checks the current account profile. This does not imply access to Delivery orders, listings write operations, or Messenger; those require the corresponding approved API scopes and account permissions.
+- Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. The test endpoint sends a single test notification to the configured chat. Create the bot and start a chat with it before testing.
+
+All integration test routes require a valid DROP FLOW API bearer token. No credential is returned to the frontend or written to application logs. Configure HTTPS and production secrets before enabling a public deployment.
