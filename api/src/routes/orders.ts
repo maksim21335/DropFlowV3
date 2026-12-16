@@ -57,6 +57,7 @@ ordersRouter.post("/", async (req: AuthRequest, res, next) => {
       }, include: { items: true }
     });
     void sendTelegramNotification(`🛍 DROP FLOW: новый заказ создан. Сумма: ${Number(order.grossRevenue).toFixed(2)} ₽. Статус: ${order.status}.`);
+    void sendTelegramNotification(`🛍 DROP FLOW: новый заказ создан. Сумма: ${Number(order.grossRevenue).toFixed(2)} ₽. Статус: ${order.status}.`);
     res.status(201).json({ item: order });
   } catch (e) { next(e); }
 });
