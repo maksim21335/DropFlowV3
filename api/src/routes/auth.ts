@@ -21,7 +21,7 @@ const loginSchema = z.object({
 function issueToken(userId: string, workspaceId: string) {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) throw new Error("JWT_SECRET must contain at least 32 characters");
-  return jwt.sign({ workspaceId }, secret, { subject: userId, expiresIn: process.env.JWT_EXPIRES_IN || "12h" });
+  return jwt.sign({ workspaceId }, secret, { subject: userId, expiresIn: 12 * 60 * 60 });
 }
 
 authRouter.post("/register", async (req, res, next) => {
