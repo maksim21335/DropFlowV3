@@ -1,0 +1,35 @@
+# DROP FLOW 3.0 API foundation
+
+Node.js + Express + TypeScript + Prisma + PostgreSQL.
+
+## Local setup
+
+1. Install Node.js 20+ and Docker.
+2. Copy `.env.example` to `.env` and set a random `JWT_SECRET` (32+ characters).
+3. From repository root, start PostgreSQL: `docker compose up -d db`.
+4. In `api/`, run `npm install`, `npm run db:generate`, `npm run db:migrate`, then `npm run dev`.
+5. API health check: `GET http://localhost:4000/api/health`.
+
+## Routes
+
+- `POST /api/auth/register` — create user and owner workspace.
+- `POST /api/auth/login` — issue a short-lived JWT.
+- `GET /api/me` — current user and workspace.
+- `GET/POST /api/products`, `PATCH/DELETE /api/products/:id`.
+- `GET/POST /api/orders`, `PATCH /api/orders/:id/status`.
+
+Protected requests use `Authorization: Bearer <token>`. Workspace membership is rechecked on every authenticated request; all product/order queries are scoped by the workspace ID from the verified token, never a client-supplied workspace ID.
+
+Order item purchase costs and sale prices are stored as immutable-at-creation snapshots. Cancelled and returned orders can be excluded from recognized revenue in reporting.
+
+## Security notes
+
+- Never commit `.env`, JWT secrets, database credentials, or Avito tokens.
+- Passwords are hashed with bcrypt; auth endpoints are rate limited.
+- Helmet, explicit CORS allowlist, JSON body size limit and Zod validation are enabled.
+- Production must use HTTPS, managed secrets, database backups, monitoring and a proper deployment platform.
+- This is a backend foundation, not a production security audit. Add email verification, password reset, refresh-token rotation, audit logs, CSRF strategy if cookie auth is introduced, and automated tests before public launch.
+
+## Avito
+
+OAuth/API implementation is intentionally not enabled yet. First confirm the account's approved API scopes and order-management access. Client secrets and access/refresh tokens must remain server-side and be encrypted at rest before storing. GitHub Pages cannot host this API or run background sync workers.
