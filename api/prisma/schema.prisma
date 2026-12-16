@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum OrderStatus {
+  NEW
+  IN_TRANSIT
+  COMPLETED
+  CANCELLED
+  RETURNED
+}
+
+enum ListingPlatform {
+  AVITO
+  OTHER
+}
+
+enum ExpenseCategory {
+  ADVERTISING
+  PACKAGING
+  SUBSCRIPTION
+  COMMISSION
+  DELIVERY
+  OTHER
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  memberships  Membership[]
+}
+
+model Workspace {
+  id          String       @id @default(cuid())
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+  products    Product[]
+  listings    Listing[]
+  orders      Order[]
+  suppliers   Supplier[]
+  expenses    Expense[]
+  avito       AvitoConnection?
+}
+
+model Membership {
+  id          String         @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        MembershipRole @default(MEMBER)
+  createdAt   DateTime       @default(now())
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId, role])
+}
+
+model Product {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  sku         String?
+  purchaseCost Decimal  @db.Decimal(12, 2)
+  salePrice   Decimal   @db.Decimal(12, 2)
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  listings    Listing[]
+  orderItems  OrderItem[]
+
+  @@unique([workspaceId, sku])
+  @@index([workspaceId, name])
+}
+
+model Listing {
+  id           String          @id @default(cuid())
+  workspaceId  String
+  productId    String?
+  platform     ListingPlatform @default(AVITO)
+  externalId   String?
+  url          String?
+  title        String?
+  lastSyncedAt DateTime?
+  createdAt    DateTime        @default(now())
+  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  product      Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, platform, externalId])
+  @@index([workspaceId, productId])
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  workspaceId       String
+  externalId        String?
+  source            String      @default("MANUAL")
+  status            OrderStatus @default(NEW)
+  customerReference String?
+  orderedAt         DateTime    @default(now())
+  completedAt       DateTime?
+  payoutAt          DateTime?
+  grossRevenue      Decimal     @db.Decimal(12, 2)
+  platformFee       Decimal     @default(0) @db.Decimal(12, 2)
+  deliveryCost      Decimal     @default(0) @db.Decimal(12, 2)
+  otherCosts        Decimal     @default(0) @db.Decimal(12, 2)
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  workspace         Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  items             OrderItem[]
+
+  @@unique([workspaceId, source, externalId])
+  @@index([workspaceId, status, orderedAt])
+}
+
+model OrderItem {
+  id                 String   @id @default(cuid())
+  orderId            String
+  productId          String?
+  productName        String
+  quantity           Int      @default(1)
+  unitPurchaseCost   Decimal  @db.Decimal(12, 2)
+  unitSalePrice      Decimal  @db.Decimal(12, 2)
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product            Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model Supplier {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  contact     String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, name])
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  workspaceId String
+  title       String
+  category    ExpenseCategory @default(OTHER)
+  amount      Decimal         @db.Decimal(12, 2)
+  spentAt     DateTime        @default(now())
+  notes       String?
+  createdAt   DateTime        @default(now())
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, spentAt])
+}
+
+model AvitoConnection {
+  id                    String    @id @default(cuid())
+  workspaceId           String    @unique
+  accountId             String?
+  encryptedAccessToken  String?
+  encryptedRefreshToken String?
+  accessTokenExpiresAt  DateTime?
+  scopes                String[]
+  connectedAt           DateTime?
+  lastSyncAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  workspace              Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model AvitoSyncJob {
+  id          String   @id @default(cuid())
+  workspaceId String
+  kind        String
+  status      String   @default("PENDING")
+  cursor      String?
+  attempts    Int      @default(0)
+  lastError   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workspaceId, status, createdAt])
+}
