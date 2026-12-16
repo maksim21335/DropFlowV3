@@ -15,9 +15,25 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dropflow
+          POSTGRES_PASSWORD: dropflow
+          POSTGRES_DB: dropflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dropflow -d dropflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: api
+    env:
+      DATABASE_URL: postgresql://dropflow:dropflow@localhost:5432/dropflow?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +41,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx prisma validate
-        env:
-          DATABASE_URL: postgresql://dropflow:dropflow@localhost:5432/dropflow?schema=public
       - run: npm run db:generate
+      - run: npm run db:deploy
       - run: npm run build
