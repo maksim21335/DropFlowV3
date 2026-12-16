@@ -10,6 +10,7 @@ import { productsRouter } from "./routes/products";
 import { ordersRouter } from "./routes/orders";
 import { suppliersRouter } from "./routes/suppliers";
 import { expensesRouter } from "./routes/expenses";
+import { reportsRouter } from "./routes/reports";
 import { requireAuth } from "./middleware/auth";
 
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/products", requireAuth, productsRouter);
 app.use("/api/orders", requireAuth, ordersRouter);
 app.use("/api/suppliers", requireAuth, suppliersRouter);
 app.use("/api/expenses", requireAuth, expensesRouter);
+app.use("/api/reports", requireAuth, reportsRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err instanceof ZodError) return res.status(400).json({ error: "Проверь введённые данные", details: err.issues });
