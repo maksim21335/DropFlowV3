@@ -56,7 +56,7 @@ model Workspace {
   orders      Order[]
   suppliers   Supplier[]
   expenses    Expense[]
-  avito       AvitoConnection?
+  avito       AvitoConnection?\n  avitoSyncJobs AvitoSyncJob[]
 }
 
 model Membership {
