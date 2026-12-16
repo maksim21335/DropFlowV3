@@ -36,7 +36,7 @@ expensesRouter.post("/", async (req: AuthRequest, res, next) => {
 expensesRouter.patch("/:id", async (req: AuthRequest, res, next) => {
   try {
     const input = expenseSchema.partial().parse(req.body);
-    const found = await prisma.expense.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.expense.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Расход не найден" });
     const item = await prisma.expense.update({ where: { id: found.id }, data: input });
     res.json({ item });
@@ -45,7 +45,7 @@ expensesRouter.patch("/:id", async (req: AuthRequest, res, next) => {
 
 expensesRouter.delete("/:id", async (req: AuthRequest, res, next) => {
   try {
-    const found = await prisma.expense.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.expense.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Расход не найден" });
     await prisma.expense.delete({ where: { id: found.id } });
     res.status(204).end();
