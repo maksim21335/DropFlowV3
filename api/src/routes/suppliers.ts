@@ -33,7 +33,7 @@ suppliersRouter.post("/", async (req: AuthRequest, res, next) => {
 suppliersRouter.patch("/:id", async (req: AuthRequest, res, next) => {
   try {
     const input = supplierSchema.partial().parse(req.body);
-    const found = await prisma.supplier.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.supplier.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Поставщик не найден" });
     const item = await prisma.supplier.update({ where: { id: found.id }, data: input });
     res.json({ item });
@@ -42,7 +42,7 @@ suppliersRouter.patch("/:id", async (req: AuthRequest, res, next) => {
 
 suppliersRouter.delete("/:id", async (req: AuthRequest, res, next) => {
   try {
-    const found = await prisma.supplier.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.supplier.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Поставщик не найден" });
     await prisma.supplier.delete({ where: { id: found.id } });
     res.status(204).end();
