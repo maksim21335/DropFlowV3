@@ -36,7 +36,7 @@ productsRouter.post("/", async (req: AuthRequest, res, next) => {
 productsRouter.patch("/:id", async (req: AuthRequest, res, next) => {
   try {
     const input = productSchema.partial().parse(req.body);
-    const found = await prisma.product.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.product.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Товар не найден" });
     const item = await prisma.product.update({ where: { id: found.id }, data: input });
     res.json({ item });
@@ -45,7 +45,7 @@ productsRouter.patch("/:id", async (req: AuthRequest, res, next) => {
 
 productsRouter.delete("/:id", async (req: AuthRequest, res, next) => {
   try {
-    const found = await prisma.product.findFirst({ where: { id: req.params.id, workspaceId: req.workspaceId } });
+    const found = await prisma.product.findFirst({ where: { id: String(req.params.id), workspaceId: req.workspaceId } });
     if (!found) return res.status(404).json({ error: "Товар не найден" });
     await prisma.product.delete({ where: { id: found.id } });
     res.status(204).end();
