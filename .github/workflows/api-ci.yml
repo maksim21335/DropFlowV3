@@ -1,0 +1,33 @@
+name: DROP FLOW API CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-ci.yml"
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/api-ci.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm install
+      - run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://dropflow:dropflow@localhost:5432/dropflow?schema=public
+      - run: npm run db:generate
+      - run: npm run build
